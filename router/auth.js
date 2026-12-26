@@ -1,7 +1,7 @@
 const { Router } = require('express');
 const Usuario = require('../models/User');
 const { validationResult, check } = require('express-validator');
-const bycript = require('bcryptjs')
+const bcrypt = require('bcryptjs');
 
 const {generarJWT} = require('../helper/jwt');
 
@@ -28,14 +28,19 @@ router.post('/', [
 
         const existeUsuario = await Usuario.findOne({ email: req.body.email });
         if (!existeUsuario) {
-            return res.status(400).send('User not Found');
+            return res.status(401).json({ mensaje: 'Credenciales inválidas' });
+        }
+
+    // Usuarios inactivos no pueden iniciar sesión
+        if (existeUsuario.estado !== 'Activo') {
+            return res.status(401).json({ mensaje: 'Credenciales inválidas' });
         }
 
     //validar password
-        const esIgual = bycript.compareSync(req.body.password,existeUsuario.password)
+        const esIgual = bcrypt.compareSync(req.body.password,existeUsuario.password)
 
-        if(!esIgual){
-            return res.status(400).json("User not Found")
+        if (!esIgual) {
+            return res.status(401).json({ mensaje: 'Credenciales inválidas' });
         }
     //generar token
 
@@ -48,7 +53,7 @@ router.post('/', [
 
     } catch (error) {
         console.log(error);
-        res.status(500).send('Ocurrrio un error al crear usuario');
+        res.status(500).send('Ocurrió un error al iniciar sesión');
     }
 
 });

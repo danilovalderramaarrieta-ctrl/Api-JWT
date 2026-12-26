@@ -1,16 +1,15 @@
-const jwt = require('jsonwebtoken');
+const validarRolAdmin = (req, res, next) => {
 
-const validarRolAdmin =(req,res, next)=>{
-
-    if (req.payload.rol =! 'Administrador') {
-        return res.status(401).json({
-            mensaje:'Error unauthorized'
+    // Antes decía "=!" (asignación), lo que dejaba pasar a cualquier usuario.
+    if (!req.payload || req.payload.rol !== 'Administrador') {
+        return res.status(403).json({
+            mensaje: 'Acceso solo para administradores'
         });
     }
 
     next();
-}
+};
 
-module.exports={
+module.exports = {
     validarRolAdmin
-}
+};
